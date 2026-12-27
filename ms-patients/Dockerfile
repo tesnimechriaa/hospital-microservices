@@ -10,6 +10,7 @@ WORKDIR /app/ms-patients
 COPY proto /app/proto
 COPY --from=deps /app/ms-patients/node_modules ./node_modules
 COPY --chown=node:node ms-patients/src ./src
+RUN mkdir /data && chown node:node /data
 USER node
 EXPOSE 50051
 CMD ["node", "src/grpc/server.js"]

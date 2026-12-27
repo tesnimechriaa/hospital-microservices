@@ -10,6 +10,7 @@ WORKDIR /app/ms-rendezvous
 COPY proto /app/proto
 COPY --from=deps /app/ms-rendezvous/node_modules ./node_modules
 COPY --chown=node:node ms-rendezvous/src ./src
+RUN mkdir /data && chown node:node /data
 USER node
 EXPOSE 50052
 CMD ["node", "src/grpc/server.js"]

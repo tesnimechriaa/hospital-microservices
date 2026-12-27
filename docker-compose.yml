@@ -34,6 +34,10 @@ services:
       dockerfile: ms-patients/Dockerfile
     image: hospital/ms-patients:1.0
     restart: on-failure
+    environment:
+      DB_PATH: /data/patients.db
+    volumes:
+      - patients-data:/data
 
   ms-rendezvous:
     build:
@@ -42,7 +46,10 @@ services:
     image: hospital/ms-rendezvous:1.0
     restart: on-failure
     environment:
+      DB_PATH: /data/rendezvous.db
       KAFKA_BROKER: kafka:29092
+    volumes:
+      - rendezvous-data:/data
     depends_on:
       kafka:
         condition: service_healthy
@@ -75,3 +82,7 @@ services:
       - ms-patients
       - ms-rendezvous
       - ms-pharmacie
+
+volumes:
+  patients-data:
+  rendezvous-data:

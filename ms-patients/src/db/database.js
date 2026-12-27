@@ -2,7 +2,7 @@
 const path = require('path');
 const fs = require('fs');
 
-const DB_PATH = path.join(__dirname, 'patients.db');
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'patients.db');
 let db;
 
 async function getDb() {
