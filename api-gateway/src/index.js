@@ -1,11 +1,14 @@
 const express = require('express');
 const bodyParser = require('body-parser');
+const client = require('prom-client');
 const { createHandler } = require('graphql-http/lib/use/express');
 const { buildSchema } = require('graphql');
 const { patientClient, rdvClient, pharmacieClient } = require('./grpc/clients');
 const routes = require('./rest/routes');
 
 const app = express();
+
+// CORS : autorise l'interface web
 app.use((req, res, next) => {
   res.header('Access-Control-Allow-Origin', '*');
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
@@ -14,8 +17,32 @@ app.use((req, res, next) => {
   next();
 });
 app.use(bodyParser.json());
+
+// Health check pour Kubernetes
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', service: 'api-gateway' });
+});
+
+// Metriques pour Prometheus
+client.collectDefaultMetrics();
+const httpRequests = new client.Counter({
+  name: 'http_requests_total',
+  help: 'Nombre de requetes HTTP',
+  labelNames: ['method', 'code']
+});
+app.use((req, res, next) => {
+  res.on('finish', () => httpRequests.inc({ method: req.method, code: res.statusCode }));
+  next();
+});
+app.get('/metrics', async (req, res) => {
+  res.set('Content-Type', client.register.contentType);
+  res.end(await client.register.metrics());
+});
+
+// API REST
 app.use('/api', routes);
 
+// GraphQL
 const schema = buildSchema(`
   type Patient {
     id: ID!
