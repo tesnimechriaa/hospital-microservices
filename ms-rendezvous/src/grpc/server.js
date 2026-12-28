@@ -4,6 +4,7 @@ const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 const { getDb, saveDb } = require('../db/database');
 const { sendEvent } = require('../kafka/producer');
+const { startMonitoring, countCalls, setReady } = require('../monitoring');
 
 const PROTO_PATH = path.join(__dirname, '../../../proto/rendezvous.proto');
 const packageDef = protoLoader.loadSync(PROTO_PATH, {
@@ -84,16 +85,22 @@ const deleteRendezVous = async (call, callback) => {
 };
 
 async function main() {
+  startMonitoring();
   await getDb();
   const server = new grpc.Server();
-  server.addService(rdvProto.RendezVousService.service, {
+  server.addService(rdvProto.RendezVousService.service, countCalls({
     createRendezVous,
     getRendezVous,
     listRendezVous,
     updateStatut,
     deleteRendezVous
-  });
-  server.bindAsync('0.0.0.0:50052', grpc.ServerCredentials.createInsecure(), () => {
+  }));
+  server.bindAsync('0.0.0.0:50052', grpc.ServerCredentials.createInsecure(), (err) => {
+    if (err) {
+      console.error(' Erreur:', err);
+      return;
+    }
+    setReady();
     console.log(' MS Rendez-vous démarré sur le port 50052');
   });
 }

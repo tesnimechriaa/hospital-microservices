@@ -4,6 +4,7 @@ const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 const { getDb } = require('../db/database');
 const { startConsumer } = require('../kafka/consumer');
+const { startMonitoring, countCalls, setReady } = require('../monitoring');
 
 const PROTO_PATH = path.join(__dirname, '../../../proto/pharmacie.proto');
 const packageDef = protoLoader.loadSync(PROTO_PATH, {
@@ -49,16 +50,22 @@ const listOrdonnances = async (call, callback) => {
 };
 
 async function main() {
+  startMonitoring();
   await getDb();
   await startConsumer();
   const server = new grpc.Server();
-  server.addService(pharmacieProto.PharmacieService.service, {
+  server.addService(pharmacieProto.PharmacieService.service, countCalls({
     createOrdonnance,
     getOrdonnance,
     delivrerOrdonnance,
     listOrdonnances
-  });
-  server.bindAsync('0.0.0.0:50053', grpc.ServerCredentials.createInsecure(), () => {
+  }));
+  server.bindAsync('0.0.0.0:50053', grpc.ServerCredentials.createInsecure(), (err) => {
+    if (err) {
+      console.error(' Erreur:', err);
+      return;
+    }
+    setReady();
     console.log(' MS Pharmacie démarré sur le port 50053');
   });
 }

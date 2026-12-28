@@ -3,6 +3,7 @@ const protoLoader = require('@grpc/proto-loader');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 const { getDb, saveDb } = require('../db/database');
+const { startMonitoring, countCalls, setReady } = require('../monitoring');
 
 const PROTO_PATH = path.join(__dirname, '../../../proto/patient.proto');
 const packageDef = protoLoader.loadSync(PROTO_PATH, {
@@ -61,19 +62,21 @@ const deletePatient = async (call, callback) => {
 };
 
 async function main() {
+  startMonitoring();
   await getDb();
   const server = new grpc.Server();
-  server.addService(patientProto.PatientService.service, {
+  server.addService(patientProto.PatientService.service, countCalls({
     getPatient,
     createPatient,
     listPatients,
     deletePatient
-  });
+  }));
   server.bindAsync('0.0.0.0:50051', grpc.ServerCredentials.createInsecure(), (err, port) => {
     if (err) {
       console.error(' Erreur:', err);
       return;
     }
+    setReady();
     console.log(' MS Patients démarré sur le port 50051');
   });
 }
