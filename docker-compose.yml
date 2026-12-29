@@ -85,7 +85,20 @@ services:
       - ms-patients
       - ms-rendezvous
       - ms-pharmacie
-
+       
+       
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: hospital/frontend:1.0
+    restart: on-failure
+    ports:
+      - "8080:8080"
+    environment:
+      GATEWAY_URL: http://api-gateway:3000
+    depends_on:
+      - api-gateway
 volumes:
   patients-data:
   rendezvous-data:

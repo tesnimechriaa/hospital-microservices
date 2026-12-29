@@ -1,0 +1,15 @@
+server {
+  listen 8080;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  location = /health {
+    return 200 'ok';
+  }
+  location /api/ {
+    proxy_pass ${GATEWAY_URL};
+  }
+  location /graphql {
+    proxy_pass ${GATEWAY_URL};
+  }
+}
