@@ -1,0 +1,77 @@
+{{- range $name, $s := .Values.services }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $s.volume }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ $.Values.storage.size }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}
+    spec:
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: {{ $name }}
+          image: "{{ $.Values.image.registry }}/{{ $name }}:{{ $.Values.image.tag }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          env:
+            - name: DB_PATH
+              value: /data/{{ $s.dbFile }}
+            {{- if $s.kafka }}
+            - name: KAFKA_BROKER
+              value: kafka:29092
+            {{- end }}
+          ports:
+            - containerPort: {{ $s.port }}
+            - containerPort: 9100
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 9100
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 9100
+            initialDelaySeconds: {{ $s.livenessDelay }}
+            periodSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ $s.volume }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  selector:
+    app: {{ $name }}
+  ports:
+    - name: grpc
+      port: {{ $s.port }}
+    - name: metrics
+      port: 9100
+{{- end }}
