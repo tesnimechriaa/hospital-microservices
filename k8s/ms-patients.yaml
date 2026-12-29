@@ -1,0 +1,70 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: patients-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-patients
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ms-patients
+  template:
+    metadata:
+      labels:
+        app: ms-patients
+    spec:
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: ms-patients
+          image: hospital/ms-patients:1.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DB_PATH
+              value: /data/patients.db
+          ports:
+            - containerPort: 50051
+            - containerPort: 9100
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 9100
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 9100
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: patients-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ms-patients
+spec:
+  selector:
+    app: ms-patients
+  ports:
+    - name: grpc
+      port: 50051
+    - name: metrics
+      port: 9100
