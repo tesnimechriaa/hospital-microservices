@@ -37,8 +37,8 @@ const delivrerOrdonnance = async (call, callback) => {
   const db = await getDb();
   const ordo = await db.ordonnances.findOne(call.request.id).exec();
   if (!ordo) return callback({ code: grpc.status.NOT_FOUND, message: 'Ordonnance non trouvée' });
-  await ordo.patch({ statut: 'delivree' });
-  callback(null, ordo.toJSON());
+    const updated = await ordo.patch({ statut: 'delivree' });
+  callback(null, updated.toJSON());
 };
 
 const listOrdonnances = async (call, callback) => {

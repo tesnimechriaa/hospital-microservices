@@ -61,7 +61,10 @@ services:
     image: hospital/ms-pharmacie:1.0
     restart: on-failure
     environment:
+      DB_PATH: /data/ordonnances.json
       KAFKA_BROKER: kafka:29092
+    volumes:
+      - pharmacie-data:/data
     depends_on:
       kafka:
         condition: service_healthy
@@ -86,3 +89,4 @@ services:
 volumes:
   patients-data:
   rendezvous-data:
+  pharmacie-data:
