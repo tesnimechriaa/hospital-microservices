@@ -46,7 +46,7 @@ pipeline {
             $AWS ecr get-login-password | docker login --username AWS --password-stdin $REGISTRY
             for s in $SERVICES; do
               docker tag hospital/$s:$TAG $REGISTRY/hospital/$s:$TAG
-              docker push $REGISTRY/hospital/$s:$TAG
+              N=0; until docker push -q $REGISTRY/hospital/$s:$TAG; do N=$((N+1)); [ $N -lt 8 ] || exit 1; sleep 10; done
             done
             docker logout $REGISTRY
           '''
