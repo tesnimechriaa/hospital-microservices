@@ -16,9 +16,9 @@ spec:
         - name: frontend
           image: "{{ .Values.image.registry }}/frontend:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          env:
-            - name: GATEWAY_URL
-              value: http://api-gateway:3000
+          envFrom:
+            - configMapRef:
+                name: hospital-config
           ports:
             - containerPort: 8080
           readinessProbe:

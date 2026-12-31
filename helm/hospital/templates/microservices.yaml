@@ -36,13 +36,12 @@ spec:
         - name: {{ $name }}
           image: "{{ $.Values.image.registry }}/{{ $name }}:{{ $.Values.image.tag }}"
           imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          envFrom:
+            - configMapRef:
+                name: hospital-config
           env:
             - name: DB_PATH
               value: /data/{{ $s.dbFile }}
-            {{- if $s.kafka }}
-            - name: KAFKA_BROKER
-              value: kafka:29092
-            {{- end }}
           ports:
             - containerPort: {{ $s.port }}
             - containerPort: 9100

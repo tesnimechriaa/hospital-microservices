@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hospital-config
+data:
+  KAFKA_BROKER: kafka:29092
+  PATIENTS_URL: ms-patients:50051
+  RENDEZVOUS_URL: ms-rendezvous:50052
+  PHARMACIE_URL: ms-pharmacie:50053
+  GATEWAY_URL: http://api-gateway:3000

@@ -8,19 +8,16 @@ services:
     port: 50051
     dbFile: patients.db
     volume: patients-data
-    kafka: false
     livenessDelay: 30
   ms-rendezvous:
     port: 50052
     dbFile: rendezvous.db
     volume: rendezvous-data
-    kafka: true
     livenessDelay: 30
   ms-pharmacie:
     port: 50053
     dbFile: ordonnances.json
     volume: pharmacie-data
-    kafka: true
     livenessDelay: 120
 
 gateway:

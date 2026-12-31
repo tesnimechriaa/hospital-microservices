@@ -19,13 +19,9 @@ spec:
         - name: api-gateway
           image: "{{ .Values.image.registry }}/api-gateway:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          env:
-            - name: PATIENTS_URL
-              value: ms-patients:50051
-            - name: RENDEZVOUS_URL
-              value: ms-rendezvous:50052
-            - name: PHARMACIE_URL
-              value: ms-pharmacie:50053
+          envFrom:
+            - configMapRef:
+                name: hospital-config
           ports:
             - containerPort: 3000
           readinessProbe:
