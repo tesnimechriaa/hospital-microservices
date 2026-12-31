@@ -26,6 +26,9 @@ spec:
     metadata:
       labels:
         app: {{ $name }}
+      annotations:
+        prometheus.io/scrape: 'true'
+        prometheus.io/port: '9100'
     spec:
       securityContext:
         fsGroup: 1000

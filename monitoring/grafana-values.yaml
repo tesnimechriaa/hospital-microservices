@@ -1,0 +1,353 @@
+# Grafana : source de donnees et tableau de bord crees automatiquement
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+    - name: Prometheus
+      uid: prometheus
+      type: prometheus
+      url: http://prometheus-server
+      access: proxy
+      isDefault: true
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+    - name: default
+      orgId: 1
+      folder: ''
+      type: file
+      options:
+        path: /var/lib/grafana/dashboards/default
+dashboards:
+  default:
+    hospital:
+      json: |-
+        {
+          "title": "Hospital Microservices",
+          "uid": "hospital",
+          "schemaVersion": 39,
+          "version": 1,
+          "refresh": "30s",
+          "time": {
+            "from": "now-30m",
+            "to": "now"
+          },
+          "tags": [
+            "hospital"
+          ],
+          "panels": [
+            {
+              "id": 1,
+              "title": "Pods disponibles",
+              "type": "stat",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "x": 0,
+                "y": 0,
+                "w": 6,
+                "h": 5
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "targets": [
+                {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "sum(kube_deployment_status_replicas_available{namespace=\"hospital\"})",
+                  "legendFormat": ""
+                }
+              ],
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ]
+                },
+                "colorMode": "value"
+              }
+            },
+            {
+              "id": 2,
+              "title": "Services surveilles (UP)",
+              "type": "stat",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "x": 6,
+                "y": 0,
+                "w": 6,
+                "h": 5
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "targets": [
+                {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "sum(up{app=~\"api-gateway|ms-.*\"})",
+                  "legendFormat": ""
+                }
+              ],
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ]
+                },
+                "colorMode": "value"
+              }
+            },
+            {
+              "id": 3,
+              "title": "Patients crees",
+              "type": "stat",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "x": 12,
+                "y": 0,
+                "w": 6,
+                "h": 5
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "targets": [
+                {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "sum(grpc_requests_total{method=\"createPatient\"}) or vector(0)",
+                  "legendFormat": ""
+                }
+              ],
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ]
+                },
+                "colorMode": "value"
+              }
+            },
+            {
+              "id": 4,
+              "title": "Erreurs HTTP 5xx",
+              "type": "stat",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "x": 18,
+                "y": 0,
+                "w": 6,
+                "h": 5
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "decimals": 0,
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": null
+                      },
+                      {
+                        "color": "red",
+                        "value": 1
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "targets": [
+                {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "sum(http_requests_total{app=\"api-gateway\",code=~\"5..\"}) or vector(0)",
+                  "legendFormat": ""
+                }
+              ],
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ]
+                },
+                "colorMode": "value"
+              }
+            },
+            {
+              "id": 5,
+              "title": "Requetes gRPC par service",
+              "type": "timeseries",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "x": 0,
+                "y": 5,
+                "w": 12,
+                "h": 9
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "reqps"
+                },
+                "overrides": []
+              },
+              "targets": [
+                {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "sum(rate(grpc_requests_total[5m])) by (app, method)",
+                  "legendFormat": "{{app}} - {{method}}"
+                }
+              ],
+              "options": {}
+            },
+            {
+              "id": 6,
+              "title": "Requetes HTTP de la gateway par code",
+              "type": "timeseries",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "x": 12,
+                "y": 5,
+                "w": 12,
+                "h": 9
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "reqps"
+                },
+                "overrides": []
+              },
+              "targets": [
+                {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "sum(rate(http_requests_total{app=\"api-gateway\"}[5m])) by (code)",
+                  "legendFormat": "{{code}}"
+                }
+              ],
+              "options": {}
+            },
+            {
+              "id": 7,
+              "title": "Memoire par service",
+              "type": "timeseries",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "x": 0,
+                "y": 14,
+                "w": 12,
+                "h": 9
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "bytes"
+                },
+                "overrides": []
+              },
+              "targets": [
+                {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "sum(process_resident_memory_bytes{app=~\"api-gateway|ms-.*\"}) by (app)",
+                  "legendFormat": "{{app}}"
+                }
+              ],
+              "options": {}
+            },
+            {
+              "id": 8,
+              "title": "CPU par service",
+              "type": "timeseries",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "x": 12,
+                "y": 14,
+                "w": 12,
+                "h": 9
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percentunit"
+                },
+                "overrides": []
+              },
+              "targets": [
+                {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "sum(rate(process_cpu_seconds_total{app=~\"api-gateway|ms-.*\"}[5m])) by (app)",
+                  "legendFormat": "{{app}}"
+                }
+              ],
+              "options": {}
+            }
+          ]
+        }

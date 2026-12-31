@@ -1,6 +1,6 @@
 image:
   registry: hospital
-  tag: "1.0"
+  tag: "7"
   pullPolicy: IfNotPresent
 
 services:
