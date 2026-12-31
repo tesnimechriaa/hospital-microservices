@@ -24,7 +24,7 @@ services:
     livenessDelay: 120
 
 gateway:
-  replicas: 2
+  replicas: 3
 
 frontend:
   replicas: 1
